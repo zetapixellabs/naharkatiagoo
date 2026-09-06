@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Drivers</h1>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Name</th><th>Phone</th><th>Vehicle</th><th>Rating</th><th>Status</th><th>Action</th></tr>
+    {% for d in drivers %}
+    <tr data-driver="{{ d.id }}">
+      <td>{{ d.name }}</td>
+      <td>{{ d.phone }}</td>
+      <td>{{ d.vehicle_type }} · {{ d.vehicle_name }} · {{ d.vehicle_number }}</td>
+      <td>⭐ {{ d.rating }}</td>
+      <td>
+        {% if d.is_blocked %}<span class="badge badge-blocked">Blocked</span>
+        {% elif not d.is_approved %}<span class="badge badge-pending">Pending</span>
+        {% elif d.is_online %}<span class="badge badge-online">Online</span>
+        {% else %}<span class="badge badge-offline">Offline</span>{% endif %}
+      </td>
+      <td style="white-space:nowrap;">
+        {% if not d.is_approved %}
+          <button class="btn btn-primary btn-block-sm approve-btn" data-id="{{ d.id }}">Approve</button>
+        {% endif %}
+        <button class="btn {{ 'btn-outline' if d.is_blocked else 'btn-danger' }} btn-block-sm block-btn" data-id="{{ d.id }}">
+          {{ "Unblock" if d.is_blocked else "Block" }}
+        </button>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".approve-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    fetch(`/admin/api/driver/${btn.dataset.id}/approve`, { method: "POST" }).then(() => window.location.reload());
+  });
+});
+document.querySelectorAll(".block-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const blocking = btn.textContent.trim() === "Block";
+    if (blocking) {
+      const ok = await window.NGOUI.confirm({
+        icon: "🚫",
+        title: "Block this driver?",
+        message: "They won't be able to go online or accept rides until unblocked.",
+        confirmText: "Yes, block",
+        cancelText: "Cancel",
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    fetch(`/admin/api/driver/${btn.dataset.id}/toggle-block`, { method: "POST" }).then(() => window.location.reload());
+  });
+});
+</script>
+{% endblock %}

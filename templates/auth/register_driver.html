@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block container_class %} narrow{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Register as a driver</h1>
+  <p class="muted">An admin will review and approve your account before you can go online.</p>
+  <form method="POST">
+    <label>Full name</label>
+    <input type="text" name="name" required>
+    <label>Phone number</label>
+    <input type="tel" name="phone" placeholder="98xxxxxxxx" maxlength="10" required>
+    <p class="muted" style="margin-top:-10px; font-size:0.8rem;">Passengers will call this exact number to reach you about a ride — make sure it's a number you actually receive calls on.</p>
+    <label>Password</label>
+    <input type="password" name="password" minlength="4" required>
+    <label>Vehicle type</label>
+    <select name="vehicle_type">
+      <option value="Auto">Auto</option>
+      <option value="Bike">Bike</option>
+      <option value="Car">Car</option>
+    </select>
+    <label>Vehicle name</label>
+    <input type="text" name="vehicle_name" placeholder="e.g. Hero Splendor, Bajaj RE Auto" required>
+    <label>Vehicle number</label>
+    <input type="text" name="vehicle_number" placeholder="AS06-XX-1234" required>
+    <button class="btn btn-primary" type="submit">Submit registration</button>
+  </form>
+  <p class="muted center" style="margin-top:16px;">Already registered? <a href="{{ url_for('auth.login', role='driver') }}" style="color:var(--teal);font-weight:600;">Log in</a></p>
+</div>
+{% endblock %}

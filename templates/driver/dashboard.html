@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block container_class %} narrow{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+
+{% if not current_user.is_approved %}
+<div class="card">
+  <h2>⏳ Awaiting approval</h2>
+  <p class="muted">Your driver account is pending admin approval. You'll be able to go online as soon as it's approved.</p>
+</div>
+{% elif current_user.is_blocked %}
+<div class="card">
+  <h2>🚫 Account blocked</h2>
+  <p class="muted">Your account has been blocked by an admin. Please contact support.</p>
+</div>
+{% else %}
+
+<div class="card">
+  <div class="toggle-wrap">
+    <div>
+      <h2 style="margin-bottom:2px;">Go online</h2>
+      <span class="muted" id="online-label">You're currently offline</span>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="online-toggle" {{ 'checked' if current_user.is_online else '' }}>
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div id="location-error" class="flash flash-error" style="display:none; margin-top:12px;"></div>
+</div>
+
+<div id="ride-feed-card" class="card" style="display:none;">
+  <h2>New ride requests</h2>
+  <div id="ride-feed"><div class="empty">Waiting for ride requests…</div></div>
+</div>
+
+<div id="active-ride-card" class="card" style="display:none;">
+  <h2>Current ride <span class="badge" id="active-badge"></span></h2>
+  <div id="active-map" class="map"></div>
+  <div id="active-ride-details"></div>
+</div>
+
+{% if recent_rides %}
+<div class="card">
+  <h2>Recent rides</h2>
+  {% for r in recent_rides %}
+    <div class="ride-row">
+      <div>
+        <div class="ride-addr">{{ r.pickup_address or "Pickup" }} → {{ r.drop_address or "Drop" }}</div>
+        <div class="ride-sub">{{ r.created_at.strftime('%d %b, %H:%M') }}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="fare">₹{{ "%.0f"|format(r.fare) }}</div>
+        <span class="badge badge-{{ r.status }}">{{ r.status }}</span>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  window.NGO = { radiusKm: {{ radius_km }} };
+</script>
+<script src="{{ url_for('static', filename='js/driver.js') }}"></script>
+{% endblock %}

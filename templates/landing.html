@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <img src="{{ url_for('static', filename='img/logo-full-dark.svg') }}" alt="{{ app_name }}" class="hero-logo">
+  <h1>Your ride, right around Naharkatia 🍃</h1>
+  <p>{{ app_name }} connects passengers and drivers within Naharkatia town - fast, simple, and built for the local community.</p>
+
+  <div class="choice-grid">
+    <a class="choice-card" href="{{ url_for('auth.login', role='rider') }}">
+      <span class="emoji">🙋</span>
+      <strong>I need a ride</strong>
+      <div class="muted" style="margin-top:6px;">Book a bike, auto or car</div>
+    </a>
+    <a class="choice-card" href="{{ url_for('auth.login', role='driver') }}">
+      <span class="emoji">🛵</span>
+      <strong>I'm a driver</strong>
+      <div class="muted" style="margin-top:6px;">Go online, earn rides</div>
+    </a>
+  </div>
+
+  <div class="zone-note">
+    📍 Currently operating only within a <strong>5 km radius</strong> of Naharkatia town center, Dibrugarh District, Assam.
+  </div>
+</div>
+{% endblock %}

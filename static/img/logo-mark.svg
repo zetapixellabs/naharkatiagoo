@@ -1,0 +1,22 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NaharkatiaGo logo">
+  <defs>
+    <linearGradient id="ngoBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e8a75"/>
+      <stop offset="100%" stop-color="#084f43"/>
+    </linearGradient>
+    <linearGradient id="ngoAmber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5b94a"/>
+      <stop offset="100%" stop-color="#d4901f"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="18" fill="url(#ngoBg)"/>
+
+  <!-- route swoosh -->
+  <path d="M10 40 C 18 40, 20 30, 28 30 S 38 22, 46 22" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- location pin -->
+  <path d="M32 12c-6.6 0-12 5.2-12 11.7C20 32.5 32 46 32 46s12-13.5 12-22.3C44 17.2 38.6 12 32 12z"
+        fill="#ffffff"/>
+  <circle cx="32" cy="23.6" r="6.4" fill="url(#ngoAmber)"/>
+</svg>

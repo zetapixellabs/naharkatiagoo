@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Control Panel</h1>
+<p class="muted">Overview of {{ app_name }} operations in Naharkatia.</p>
+
+<div class="stat-grid">
+  <div class="stat-box"><div class="num">{{ stats.total_riders }}</div><div class="label">Total passengers</div></div>
+  <div class="stat-box"><div class="num">{{ stats.total_drivers }}</div><div class="label">Total drivers</div></div>
+  <div class="stat-box"><div class="num">{{ stats.online_drivers }}</div><div class="label">Online now</div></div>
+  <div class="stat-box"><div class="num">{{ stats.pending_drivers }}</div><div class="label">Pending approval</div></div>
+  <div class="stat-box"><div class="num">{{ stats.active_rides }}</div><div class="label">Active rides</div></div>
+  <div class="stat-box"><div class="num">{{ stats.completed_rides }}</div><div class="label">Completed</div></div>
+  <div class="stat-box"><div class="num">{{ stats.cancelled_rides }}</div><div class="label">Cancelled</div></div>
+  <div class="stat-box"><div class="num">{{ stats.rides_today }}</div><div class="label">Total rides</div></div>
+</div>
+
+{% if pending_drivers %}
+<div class="card">
+  <h2>Pending driver approvals</h2>
+  {% for d in pending_drivers %}
+    <div class="ride-row" data-driver="{{ d.id }}">
+      <div>
+        <div class="ride-addr">{{ d.name }} &middot; {{ d.phone }}</div>
+        <div class="ride-sub">{{ d.vehicle_type }} · {{ d.vehicle_name }} · {{ d.vehicle_number }}</div>
+      </div>
+      <button class="btn btn-primary btn-block-sm approve-btn" data-id="{{ d.id }}">Approve</button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Live rides</h2>
+  {% if not live_rides %}
+    <div class="empty">No active rides right now.</div>
+  {% else %}
+    {% for r in live_rides %}
+    <div class="ride-row">
+      <div>
+        <div class="ride-addr">{{ r.pickup_address or "Pickup" }} → {{ r.drop_address or "Drop" }}</div>
+        <div class="ride-sub">Passenger: {{ r.rider.name }} {% if r.driver %}&middot; Driver: {{ r.driver.name }}{% endif %}</div>
+      </div>
+      <span class="badge badge-{{ r.status }}">{{ r.status }}</span>
+    </div>
+    {% endfor %}
+  {% endif %}
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".approve-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    fetch(`/admin/api/driver/${btn.dataset.id}/approve`, { method: "POST" })
+      .then(r => r.json())
+      .then(() => window.location.reload());
+  });
+});
+</script>
+{% endblock %}

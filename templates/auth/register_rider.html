@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block container_class %} narrow{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Create passenger account</h1>
+  <p class="muted">Simple sign-up - just your basic details for now.</p>
+  <form method="POST">
+    <label>Full name</label>
+    <input type="text" name="name" required>
+    <label>Phone number</label>
+    <input type="tel" name="phone" placeholder="98xxxxxxxx" maxlength="10" required>
+    <p class="muted" style="margin-top:-10px; font-size:0.8rem;">Your driver will call this exact number for pickup coordination — make sure it's a number you actually receive calls on.</p>
+    <label>Password</label>
+    <input type="password" name="password" minlength="4" required>
+    <button class="btn btn-primary" type="submit">Create account</button>
+  </form>
+  <p class="muted center" style="margin-top:16px;">Already have an account? <a href="{{ url_for('auth.login', role='rider') }}" style="color:var(--teal);font-weight:600;">Log in</a></p>
+</div>
+{% endblock %}

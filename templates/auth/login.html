@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block container_class %} narrow{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Log in</h1>
+  <p class="muted">Use your phone number and password.</p>
+
+  <div class="role-tabs">
+    <a class="role-tab {{ 'active' if role == 'rider' else '' }}" href="{{ url_for('auth.login', role='rider') }}">Passenger</a>
+    <a class="role-tab {{ 'active' if role == 'driver' else '' }}" href="{{ url_for('auth.login', role='driver') }}">Driver</a>
+    <a class="role-tab {{ 'active' if role == 'admin' else '' }}" href="{{ url_for('auth.login', role='admin') }}">Admin</a>
+  </div>
+
+  <form method="POST">
+    <input type="hidden" name="role" value="{{ role }}">
+    <label>Phone number</label>
+    <input type="tel" name="phone" placeholder="98xxxxxxxx" maxlength="10" required>
+    <label>Password</label>
+    <input type="password" name="password" required>
+    <button class="btn btn-primary" type="submit">Log in as {{ 'Passenger' if role == 'rider' else role|capitalize }}</button>
+  </form>
+
+  {% if role == 'rider' %}
+    <p class="muted center" style="margin-top:16px;">New here? <a href="{{ url_for('auth.register_rider') }}" style="color:var(--teal);font-weight:600;">Create a passenger account</a></p>
+  {% elif role == 'driver' %}
+    <p class="muted center" style="margin-top:16px;">New driver? <a href="{{ url_for('auth.register_driver') }}" style="color:var(--teal);font-weight:600;">Register as a driver</a></p>
+  {% else %}
+    <p class="muted center" style="margin-top:16px;">Default admin: 9999999999 / admin123 (change this after first login)</p>
+  {% endif %}
+</div>
+{% endblock %}

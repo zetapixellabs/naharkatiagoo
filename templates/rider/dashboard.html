@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block container_class %} narrow{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+
+{% if active_ride %}
+<div class="sheet-wrap">
+  <div id="active-map" class="map map-full"></div>
+  <div class="card sheet-card" id="active-ride-card" data-ride-id="{{ active_ride.id }}">
+    <div class="sheet-handle"></div>
+    <h2>Your ride <span class="badge badge-{{ active_ride.status }}" id="ride-status-badge">{{ active_ride.status }}</span></h2>
+    <div id="ride-details"></div>
+  </div>
+</div>
+{% else %}
+<div class="sheet-wrap">
+  <div id="map" class="map map-full"></div>
+
+  <div class="map-fab-col map-fab-top">
+    <button type="button" class="fab" id="use-location" title="Use my current location">🎯</button>
+  </div>
+
+  <div class="card sheet-card">
+    <div class="sheet-handle"></div>
+    <h1>Where to?</h1>
+    <p class="muted">Type an address, pick a suggestion, or tap a box below then tap the map to drop a pin.</p>
+
+    <div class="pin-field" id="field-pickup">
+      <span class="pin-dot pin-dot-pickup"></span>
+      <input type="text" id="pickup_address" placeholder="Set pickup point" autocomplete="off">
+    </div>
+    <div id="pickup-suggestions" class="pin-suggestions"></div>
+
+    <div class="pin-field" id="field-drop">
+      <span class="pin-dot pin-dot-drop"></span>
+      <input type="text" id="drop_address" placeholder="Set drop point" autocomplete="off">
+    </div>
+    <div id="drop-suggestions" class="pin-suggestions"></div>
+
+    <!-- Vehicle type selector -->
+    <div style="margin-top:16px;">
+      <label style="margin-bottom:8px;">Select vehicle type</label>
+      <div class="vehicle-type-row" id="vehicle-type-row">
+        {% set enabled = enabled_vehicle_types %}
+        {% for vtype in all_vehicle_types %}
+          {% set is_enabled = vtype in enabled %}
+          {% set icon = "🛺" if vtype == "Auto" else ("🏍️" if vtype == "Bike" else "🚗") %}
+          <button type="button"
+            class="vehicle-type-btn {% if is_enabled %}{% if loop.first %}selected{% endif %}{% else %}locked{% endif %}"
+            data-vtype="{{ vtype }}"
+            {% if not is_enabled %}disabled title="{{ vtype }} — coming soon"{% endif %}>
+            <span class="vt-icon">{{ icon }}</span>
+            <span class="vt-label">{{ vtype }}</span>
+            {% if not is_enabled %}<span class="vt-lock">🔒</span>{% endif %}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if online_driver_count == 0 %}
+    <div class="no-drivers-banner" id="no-drivers-banner">
+      🚫 No drivers are online right now. Please check back in a few minutes.
+    </div>
+    {% endif %}
+
+    <div id="fare-estimate" class="muted" style="margin-top:14px;"></div>
+
+    <button class="btn btn-amber" id="request-ride-btn" disabled>Set pickup and drop first</button>
+    <div id="request-error" class="flash flash-error" style="display:none; margin-top:12px;"></div>
+  </div>
+</div>
+
+{% if recent_rides %}
+<div class="card">
+  <h2>Recent rides</h2>
+  {% for r in recent_rides %}
+    <div class="ride-row">
+      <div>
+        <div class="ride-addr">{{ r.pickup_address or "Pickup" }} → {{ r.drop_address or "Drop" }}</div>
+        <div class="ride-sub">{{ r.created_at.strftime('%d %b, %H:%M') }} &middot; {{ "%.1f"|format(r.distance_km) }} km</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="fare">₹{{ "%.0f"|format(r.fare) }}</div>
+        <span class="badge badge-{{ r.status }}">{{ r.status }}</span>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  window.NGO = {
+    centerLat: {{ center_lat }},
+    centerLng: {{ center_lng }},
+    radiusKm: {{ radius_km }},
+    baseFare: {{ base_fare }},
+    freeKm: {{ free_km }},
+    perKmRate: {{ per_km_rate }},
+    hasActiveRide: {{ 'true' if active_ride else 'false' }},
+    activeRideId: {{ active_ride.id if active_ride else 'null' }},
+    activeRide: {{ active_ride.to_dict() | tojson if active_ride else 'null' }},
+    onlineDriverCount: {{ online_driver_count }},
+    enabledVehicleTypes: {{ enabled_vehicle_types | tojson }},
+  };
+</script>
+<script src="{{ url_for('static', filename='js/rider.js') }}"></script>
+{% endblock %}

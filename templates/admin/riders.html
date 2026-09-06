@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Passengers</h1>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Name</th><th>Phone</th><th>Joined</th><th>Status</th><th>Action</th></tr>
+    {% for u in riders %}
+    <tr>
+      <td>{{ u.name }}</td>
+      <td>{{ u.phone }}</td>
+      <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+      <td>{% if u.is_blocked %}<span class="badge badge-blocked">Blocked</span>{% else %}<span class="badge badge-online">Active</span>{% endif %}</td>
+      <td>
+        <button class="btn {{ 'btn-outline' if u.is_blocked else 'btn-danger' }} btn-block-sm block-btn" data-id="{{ u.id }}">
+          {{ "Unblock" if u.is_blocked else "Block" }}
+        </button>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".block-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const blocking = btn.textContent.trim() === "Block";
+    if (blocking) {
+      const ok = await window.NGOUI.confirm({
+        icon: "🚫",
+        title: "Block this passenger?",
+        message: "They won't be able to request rides until unblocked.",
+        confirmText: "Yes, block",
+        cancelText: "Cancel",
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    fetch(`/admin/api/rider/${btn.dataset.id}/toggle-block`, { method: "POST" }).then(() => window.location.reload());
+  });
+});
+</script>
+{% endblock %}

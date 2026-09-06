@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>All rides</h1>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Date</th><th>Passenger</th><th>Driver</th><th>Route</th><th>Distance</th><th>Fare</th><th>Status</th></tr>
+    {% for r in rides %}
+    <tr>
+      <td>{{ r.created_at.strftime('%d %b, %H:%M') }}</td>
+      <td>{{ r.rider.name }}</td>
+      <td>{{ r.driver.name if r.driver else "-" }}</td>
+      <td>{{ r.pickup_address or "-" }} → {{ r.drop_address or "-" }}</td>
+      <td>{{ "%.1f"|format(r.distance_km) }} km</td>
+      <td>₹{{ "%.0f"|format(r.fare) }}</td>
+      <td>
+        <span class="badge badge-{{ r.status }}">{{ r.status }}</span>
+        {% if r.status == 'cancelled' and r.cancelled_by %}
+          <div class="ride-sub" style="margin-top:4px;">by {{ r.cancelled_by }}</div>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

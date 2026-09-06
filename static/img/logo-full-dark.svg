@@ -1,0 +1,20 @@
+<svg width="240" height="52" viewBox="0 0 240 52" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NaharkatiaGo">
+  <defs>
+    <linearGradient id="ngoBg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12a389"/>
+      <stop offset="100%" stop-color="#0b6e5e"/>
+    </linearGradient>
+    <linearGradient id="ngoAmber3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5b94a"/>
+      <stop offset="100%" stop-color="#d4901f"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="6" width="44" height="44" rx="13" fill="url(#ngoBg3)"/>
+  <path d="M15 37 C 19.5 37, 20.5 30.5, 26 30.5 S 31.5 25, 36 25" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M22 16c-5 0-9.1 4-9.1 8.9 0 6.8 9.1 16.1 9.1 16.1s9.1-9.3 9.1-16.1C31.1 20 27 16 22 16z" fill="#ffffff"/>
+  <circle cx="22" cy="24.9" r="4.8" fill="url(#ngoAmber3)"/>
+
+  <text x="56" y="27" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="800" fill="#0f1b17" letter-spacing="0.2">Naharkatia<tspan fill="#d4901f">Go</tspan></text>
+  <text x="56" y="42" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#6b7a76" letter-spacing="0.6">RIDES ACROSS TOWN</text>
+</svg>

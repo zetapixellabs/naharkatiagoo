@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Your ride history</h1>
+  {% if not rides %}
+    <div class="empty">No rides yet. <a href="{{ url_for('rider.dashboard') }}" style="color:var(--teal);">Book your first ride →</a></div>
+  {% else %}
+    <div class="table-wrap">
+    <table>
+      <tr><th>Date</th><th>Pickup</th><th>Drop</th><th>Distance</th><th>Fare</th><th>Status</th></tr>
+      {% for r in rides %}
+      <tr>
+        <td>{{ r.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+        <td>{{ r.pickup_address or "-" }}</td>
+        <td>{{ r.drop_address or "-" }}</td>
+        <td>{{ "%.1f"|format(r.distance_km) }} km</td>
+        <td>₹{{ "%.0f"|format(r.fare) }}</td>
+        <td>
+          <span class="badge badge-{{ r.status }}">{{ r.status }}</span>
+          {% if r.status == 'cancelled' and r.cancelled_by == 'driver' %}
+            <div class="ride-sub" style="margin-top:4px;">by driver</div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

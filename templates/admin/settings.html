@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Admin Settings</h1>
+<p class="muted">Control fares, vehicle types, your login, and admin access.</p>
+
+<!-- ── Fare settings ── -->
+<div class="card">
+  <h2>💰 Fare rates</h2>
+  <p class="muted">These rates apply to all new ride bookings immediately after you save.</p>
+  <form method="POST" action="{{ url_for('admin.save_fare_settings') }}" class="stack-form">
+    <label>Base fare (₹) — covers boarding + first <em>Free km</em></label>
+    <input type="number" name="base_fare" min="0" step="0.5"
+           value="{{ app_settings.base_fare }}" required>
+    <label>Free km included in base fare</label>
+    <input type="number" name="free_km" min="0" step="0.1"
+           value="{{ app_settings.free_km }}" required>
+    <label>Rate per km beyond free km (₹/km)</label>
+    <input type="number" name="per_km_rate" min="0" step="0.5"
+           value="{{ app_settings.per_km_rate }}" required>
+    <p class="muted" style="margin-top:8px;">
+      Preview: a 5 km ride →
+      ₹{{ "%.0f"|format(app_settings.base_fare + [5 - app_settings.free_km, 0]|max * app_settings.per_km_rate) }}
+    </p>
+    <button class="btn btn-primary" type="submit">Save fare settings</button>
+  </form>
+</div>
+
+<!-- ── Vehicle types ── -->
+<div class="card">
+  <h2>🚗 Vehicle types</h2>
+  <p class="muted">
+    Enabled types appear as bookable options on the passenger screen.
+    Disabled types are visible but locked with a 🔒 — passengers can see what's coming,
+    but can't book them yet.
+  </p>
+  <form method="POST" action="{{ url_for('admin.save_vehicle_types') }}">
+    <div class="vtype-admin-grid">
+      {% set enabled_list = app_settings.enabled_types_list %}
+      {% for vtype in all_vehicle_types %}
+        {% set icon = "🛺" if vtype == "Auto" else ("🏍️" if vtype == "Bike" else "🚗") %}
+        <label class="vtype-admin-row">
+          <input type="checkbox" name="vtype_{{ vtype }}"
+                 {% if vtype in enabled_list %}checked{% endif %}>
+          <span class="vt-icon-lg">{{ icon }}</span>
+          <span class="vtype-name">{{ vtype }}</span>
+          {% if vtype in enabled_list %}
+            <span class="badge badge-accepted" style="margin-left:auto;">Active</span>
+          {% else %}
+            <span class="badge badge-cancelled" style="margin-left:auto;">Locked</span>
+          {% endif %}
+        </label>
+      {% endfor %}
+    </div>
+    <button class="btn btn-amber" type="submit" style="margin-top:14px;">Update vehicle types</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>🔒 Change your password</h2>
+  <p class="muted">Do this right after your first login, and any time you suspect your password is known to someone else.</p>
+  <form method="POST" action="{{ url_for('admin.change_password') }}" class="stack-form">
+    <label>Current password</label>
+    <input type="password" name="current_password" required>
+    <label>New password</label>
+    <input type="password" name="new_password" minlength="6" required>
+    <label>Confirm new password</label>
+    <input type="password" name="confirm_password" minlength="6" required>
+    <button class="btn btn-primary" type="submit">Update password</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>👤 Create a new admin</h2>
+  <p class="muted">This is the only way to add another admin account — there is no public admin sign-up page, by design.</p>
+  <form method="POST" action="{{ url_for('admin.create_admin') }}" class="stack-form">
+    <label>Full name</label>
+    <input type="text" name="name" required>
+    <label>Phone number</label>
+    <input type="tel" name="phone" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile" required>
+    <label>Password</label>
+    <input type="password" name="password" minlength="6" required>
+    <button class="btn btn-amber" type="submit">Create admin</button>
+  </form>
+</div>
+
+{% if other_admins %}
+<div class="card">
+  <h2>Other admins</h2>
+  {% for a in other_admins %}
+    <div class="ride-row">
+      <div>
+        <div class="ride-addr">{{ a.name }}</div>
+        <div class="ride-sub">{{ a.phone }}</div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
